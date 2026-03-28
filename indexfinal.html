@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Biblioteca FMM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --verde:       #2d6a4f;
+  --verde-claro: #52b788;
+  --verde-vivo:  #74c69d;
+  --laranja:     #f4845f;
+  --vermelho:    #e05c5c;
+  --azul:        #4a90d9;
+  --bg:          #f0f4f1;
+  --card:        #ffffff;
+  --sidebar:     #1b4332;
+  --sidebar2:    #081c15;
+  --texto:       #1a2e22;
+  --subtexto:    #5a7a66;
+  --borda:       #d8e8dd;
+  --sombra:      rgba(29,74,50,0.10);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  color: var(--texto);
+}
+
+.sidebar {
+  width: 250px;
+  min-width: 250px;
+  background: linear-gradient(180deg, var(--sidebar) 0%, var(--sidebar2) 100%);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 4px 0 24px rgba(0,0,0,0.18);
+  position: relative;
+  overflow: hidden;
+}
+
+.sidebar-logo {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.sidebar-logo h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.4rem;
+  color: #fff;
+  letter-spacing: 0.5px;
+}
+
+.sidebar-logo .escola-nome {
+  font-size: 0.72rem;
+  color: var(--verde-vivo);
+  margin-top: 4px;
+  letter-spacing: 0.3px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.sidebar-logo .sistema-label {
+  font-size: 0.62rem;
+  color: rgba(255,255,255,0.3);
+  margin-top: 2px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+.nav-label {
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  padding: 12px 12px 4px;
+}
+
+.nav-btn {
+  width: 100%;
+  padding: 11px 14px;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.65);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.nav-btn i { width: 18px; text-align: center; font-size: 0.9rem; }
+
+.nav-btn:hover {
+  background: rgba(255,255,255,0.08);
+  color: #fff;
+}
+
+.nav-btn.active {
+  background: var(--verde-claro);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(82,183,136,0.35);
+}
+
+.nav-btn.danger { color: rgba(224,92,92,0.75); }
+.nav-btn.danger:hover { background: rgba(224,92,92,0.12); color: var(--vermelho); }
+.nav-btn.danger.active { background: var(--vermelho); color: #fff; box-shadow: 0 4px 14px rgba(224,92,92,0.35); }
+
+.sidebar-footer {
+  padding: 16px 24px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.25);
+}
+
+.main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 36px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.page { display: none; flex-direction: column; gap: 20px; animation: fadeUp 0.4s ease; }
+.page.active { display: flex; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(18px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-title h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.9rem;
+  color: var(--verde);
+  font-weight: 400;
+}
+
+.page-title p {
+  font-size: 0.85rem;
+  color: var(--subtexto);
+  margin-top: 2px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 28px;
+  border: 1px solid var(--borda);
+  box-shadow: 0 4px 20px var(--sombra);
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.stat-card {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 20px;
+  border: 1px solid var(--borda);
+  box-shadow: 0 2px 12px var(--sombra);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.stat-icon {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.stat-icon.verde    { background: rgba(82,183,136,0.15); color: var(--verde-claro); }
+.stat-icon.laranja  { background: rgba(244,132,95,0.15); color: var(--laranja); }
+.stat-icon.vermelho { background: rgba(224,92,92,0.15);  color: var(--vermelho); }
+.stat-icon.azul     { background: rgba(74,144,217,0.15); color: var(--azul); }
+
+.stat-info span     { font-size: 0.75rem; color: var(--subtexto); display: block; }
+.stat-info strong   { font-size: 1.6rem; font-weight: 700; color: var(--texto); line-height: 1.1; }
+
+.search-bar { position: relative; max-width: 360px; }
+
+.search-bar i {
+  position: absolute;
+  left: 14px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--subtexto);
+  font-size: 0.9rem;
+}
+
+.search-bar input {
+  width: 100%;
+  padding: 10px 14px 10px 38px;
+  border: 1.5px solid var(--borda);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--card);
+  color: var(--texto);
+  transition: border 0.2s;
+}
+
+.search-bar input:focus {
+  outline: none;
+  border-color: var(--verde-claro);
+  box-shadow: 0 0 0 3px rgba(82,183,136,0.12);
+}
+
+.table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--borda); }
+
+table { width: 100%; border-collapse: collapse; background: var(--card); }
+
+thead th {
+  background: var(--verde);
+  color: #fff;
+  padding: 13px 18px;
+  text-align: left;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+thead th:first-child { border-radius: 12px 0 0 0; }
+thead th:last-child  { border-radius: 0 12px 0 0; }
+
+tbody tr { border-bottom: 1px solid var(--borda); transition: background 0.15s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #f5fbf7; }
+
+tbody td { padding: 13px 18px; font-size: 0.88rem; color: var(--texto); }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 12px; border-radius: 20px;
+  font-size: 0.78rem; font-weight: 600;
+}
+
+.badge.disponivel { background: rgba(82,183,136,0.15); color: #1e8449; }
+.badge.emprestado { background: rgba(244,132,95,0.15); color: #c0392b; }
+
+/* Badge de quantidade */
+.badge-qtd {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 0.76rem; font-weight: 700;
+  background: rgba(74,144,217,0.13); color: var(--azul);
+}
+.badge-qtd.zero { background: rgba(224,92,92,0.13); color: var(--vermelho); }
+
+/* Badge de tipo */
+.badge-tipo {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 0.76rem; font-weight: 600;
+  background: rgba(116,198,157,0.15); color: var(--verde);
+  white-space: nowrap;
+}
+
+.acoes-cell { display: flex; align-items: center; gap: 8px; }
+
+.btn-devolver {
+  padding: 6px 14px;
+  background: var(--laranja);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-devolver:hover { background: #e06030; transform: translateY(-1px); }
+
+.btn-excluir {
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--vermelho);
+  border: 1.5px solid rgba(224,92,92,0.35);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn-excluir:hover {
+  background: var(--vermelho);
+  color: #fff;
+  border-color: var(--vermelho);
+  transform: translateY(-1px);
+}
+.btn-excluir:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn-excluir:disabled:hover {
+  background: transparent;
+  color: var(--vermelho);
+  border-color: rgba(224,92,92,0.35);
+}
+
+.empty-row td {
+  text-align: center;
+  padding: 40px;
+  color: var(--subtexto);
+  font-style: italic;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--subtexto);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.field input,
+.field select {
+  padding: 12px 14px;
+  border: 1.5px solid var(--borda);
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-family: 'DM Sans', sans-serif;
+  background: #fafcfb;
+  color: var(--texto);
+  transition: border 0.2s, box-shadow 0.2s;
+  appearance: none;
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--verde-claro);
+  box-shadow: 0 0 0 3px rgba(82,183,136,0.12);
+  background: #fff;
+}
+
+.field .hint { font-size: 0.76rem; color: var(--subtexto); }
+
+.prazo-row { display: flex; align-items: center; gap: 10px; }
+.prazo-row input { max-width: 140px; }
+.prazo-row span  { font-size: 0.88rem; color: var(--subtexto); font-weight: 500; }
+
+.btn-primary {
+  padding: 13px 32px;
+  background: var(--verde);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 14px rgba(29,74,50,0.2);
+}
+.btn-primary:hover { background: #235c42; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(29,74,50,0.25); }
+
+.emp-list { display: flex; flex-direction: column; gap: 10px; }
+
+.emp-item {
+  background: #fffaf6;
+  border: 1px solid #fde8d8;
+  border-left: 4px solid var(--laranja);
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  transition: box-shadow 0.2s;
+}
+.emp-item:hover { box-shadow: 0 4px 16px rgba(244,132,95,0.15); }
+
+.emp-info strong { font-size: 0.95rem; color: var(--texto); display: block; }
+.emp-info span   { font-size: 0.8rem;  color: var(--subtexto); display: block; margin-top: 2px; }
+
+.atrasado-item {
+  background: #fff6f6;
+  border: 1px solid #fdd;
+  border-left: 4px solid var(--vermelho);
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  transition: box-shadow 0.2s;
+}
+.atrasado-item:hover { box-shadow: 0 4px 16px rgba(224,92,92,0.15); }
+
+.atrasado-info strong { font-size: 0.95rem; color: #8b0000; display: block; }
+.atrasado-info span   { font-size: 0.8rem; color: #c0392b; display: block; margin-top: 2px; }
+
+.badge-atrasado {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--vermelho); color: #fff;
+  padding: 4px 10px; border-radius: 20px;
+  font-size: 0.72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  white-space: nowrap; flex-shrink: 0;
+}
+
+.relatorio-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.rel-card {
+  background: var(--card);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.rel-card h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.1rem;
+  color: var(--verde);
+  font-weight: 400;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rel-bar-row { display: flex; flex-direction: column; gap: 10px; }
+.rel-bar-item { display: flex; flex-direction: column; gap: 4px; }
+.rel-bar-label { font-size: 0.8rem; color: var(--subtexto); display: flex; justify-content: space-between; }
+
+.rel-bar-bg {
+  height: 8px; border-radius: 99px;
+  background: var(--borda);
+  overflow: hidden;
+}
+
+.rel-bar-fill {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--verde), var(--verde-claro));
+  transition: width 0.6s ease;
+}
+
+.rel-bar-fill.laranja  { background: linear-gradient(90deg, #e05c2a, var(--laranja)); }
+.rel-bar-fill.vermelho { background: linear-gradient(90deg, #a02020, var(--vermelho)); }
+
+.rel-list { display: flex; flex-direction: column; gap: 8px; }
+
+.rel-list-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 12px; border-radius: 8px; background: #f8fbf9;
+  font-size: 0.85rem;
+}
+.rel-list-item span { color: var(--subtexto); font-size: 0.78rem; }
+
+.empty-msg {
+  text-align: center; padding: 40px 20px;
+  color: var(--subtexto); font-style: italic; font-size: 0.9rem;
+}
+
+/* ---- Autocomplete de livros ---- */
+.livro-autocomplete-wrap {
+  position: relative;
+}
+
+.livro-autocomplete-wrap input {
+  padding-right: 38px !important;
+}
+
+.livro-arrow {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--subtexto);
+  font-size: 0.78rem;
+  pointer-events: none;
+  transition: transform 0.2s;
+}
+
+.livro-arrow.open {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.livro-sugestoes {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0; right: 0;
+  background: var(--card);
+  border: 1.5px solid var(--verde-claro);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(29,74,50,0.18);
+  z-index: 999;
+  max-height: 240px;
+  overflow-y: auto;
+  animation: dropIn 0.18s ease;
+}
+
+@keyframes dropIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.livro-sugestoes.aberto {
+  display: block;
+}
+
+.sug-item {
+  padding: 11px 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--borda);
+  transition: background 0.13s;
+}
+
+.sug-item:last-child { border-bottom: none; }
+
+.sug-item:hover, .sug-item.ativo {
+  background: rgba(82,183,136,0.1);
+}
+
+.sug-item i {
+  color: var(--verde-claro);
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.sug-titulo {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.sug-autor {
+  font-size: 0.78rem;
+  color: var(--subtexto);
+  margin-top: 1px;
+}
+
+.sug-empty {
+  padding: 18px 16px;
+  font-size: 0.85rem;
+  color: var(--subtexto);
+  font-style: italic;
+  text-align: center;
+}
+
+.sug-secao {
+  padding: 7px 16px 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--verde);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  background: rgba(82,183,136,0.06);
+}
+
+/* Modal de confirmação */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9998;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.modal-overlay.show { opacity: 1; pointer-events: all; }
+
+.modal-box {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 32px 28px;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  transform: scale(0.92) translateY(10px);
+  transition: transform 0.25s cubic-bezier(.34,1.56,.64,1);
+  text-align: center;
+}
+.modal-overlay.show .modal-box { transform: scale(1) translateY(0); }
+
+.modal-icon {
+  width: 60px; height: 60px;
+  background: rgba(224,92,92,0.12);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+  color: var(--vermelho);
+  margin: 0 auto 18px;
+}
+
+.modal-box h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.25rem;
+  color: var(--texto);
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+
+.modal-box p {
+  font-size: 0.88rem;
+  color: var(--subtexto);
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.modal-box p strong {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.modal-btns {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.btn-modal-cancel {
+  padding: 11px 24px;
+  background: transparent;
+  border: 1.5px solid var(--borda);
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--subtexto);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-modal-cancel:hover { background: var(--bg); color: var(--texto); }
+
+.btn-modal-confirm {
+  padding: 11px 24px;
+  background: var(--vermelho);
+  border: none;
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex; align-items: center; gap: 7px;
+  box-shadow: 0 4px 14px rgba(224,92,92,0.3);
+}
+.btn-modal-confirm:hover { background: #c04040; transform: translateY(-1px); }
+
+.toast {
+  position: fixed; bottom: 28px; right: 28px;
+  background: var(--verde); color: #fff;
+  padding: 14px 22px; border-radius: 12px;
+  font-size: 0.9rem; font-weight: 500;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+  display: flex; align-items: center; gap: 10px;
+  transform: translateY(80px); opacity: 0;
+  transition: all 0.35s cubic-bezier(.34,1.56,.64,1);
+  z-index: 9999; pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.erro  { background: var(--vermelho); }
+
+@media (max-width: 900px) {
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .relatorio-grid { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .sidebar { width: 200px; min-width: 200px; }
+  .main { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>📚 Biblioteca</h1>
+    <div class="escola-nome">E.E.E.P Francisca Maura Martins</div>
+    <div class="sistema-label">Sistema Digital</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Acervo</div>
+    <button class="nav-btn active" onclick="ir('dashboard')" id="btn-dashboard">
+      <i class="fas fa-chart-pie"></i> Dashboard
+    </button>
+    <button class="nav-btn" onclick="ir('livros')" id="btn-livros">
+      <i class="fas fa-book"></i> Livros
+    </button>
+    <button class="nav-btn" onclick="ir('cadastrar')" id="btn-cadastrar">
+      <i class="fas fa-plus"></i> Cadastrar Livro
+    </button>
+
+    <div class="nav-label">Empréstimos</div>
+    <button class="nav-btn" onclick="ir('emprestimo')" id="btn-emprestimo">
+      <i class="fas fa-hand-holding-heart"></i> Novo Empréstimo
+    </button>
+    <button class="nav-btn" onclick="ir('emprestados')" id="btn-emprestados">
+      <i class="fas fa-book-open"></i> Emprestados
+    </button>
+    <button class="nav-btn danger" onclick="ir('atrasados')" id="btn-atrasados">
+      <i class="fas fa-exclamation-triangle"></i> Atrasados
+    </button>
+
+    <div class="nav-label">Análise</div>
+    <button class="nav-btn" onclick="ir('relatorios')" id="btn-relatorios">
+      <i class="fas fa-chart-bar"></i> Relatórios
+    </button>
+  </nav>
+  <div class="sidebar-footer">Sistema criado por alunos</div>
+</aside>
+
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div class="page-title">
+        <h2>Dashboard</h2>
+        <p>Visão geral do acervo</p>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon verde"><i class="fas fa-book"></i></div>
+        <div class="stat-info"><span>Total de Livros</span><strong id="stat-total">0</strong></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon azul"><i class="fas fa-check-circle"></i></div>
+        <div class="stat-info"><span>Disponíveis</span><strong id="stat-disp">0</strong></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon laranja"><i class="fas fa-hand-holding-heart"></i></div>
+        <div class="stat-info"><span>Emprestados</span><strong id="stat-emp">0</strong></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon vermelho"><i class="fas fa-exclamation-circle"></i></div>
+        <div class="stat-info"><span>Atrasados</span><strong id="stat-atrasados">0</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--verde);font-weight:400;margin-bottom:16px;">
+        <i class="fas fa-clock" style="color:var(--laranja)"></i> Empréstimos Recentes
+      </h3>
+      <div id="dash-recentes"><div class="empty-msg">Nenhum empréstimo ainda.</div></div>
+    </div>
+  </div>
+
+  <!-- LIVROS -->
+  <div class="page" id="page-livros">
+    <div class="page-header">
+      <div class="page-title">
+        <h2>Acervo de Livros</h2>
+        <p id="livros-count">0 livros cadastrados</p>
+      </div>
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" id="busca-livros" placeholder="Buscar por título ou autor..." oninput="filtrarLivros()">
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Título</th>
+            <th>Autor</th>
+            <th>Tipo</th>
+            <th>Quantidade</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-livros">
+          <tr class="empty-row"><td colspan="6">Nenhum livro cadastrado ainda.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CADASTRAR LIVRO -->
+  <div class="page" id="page-cadastrar">
+    <div class="page-title">
+      <h2>Cadastrar Livro</h2>
+      <p>Adicione um novo livro ao acervo</p>
+    </div>
+    <div class="card" style="max-width:560px">
+      <div class="form-grid">
+        <div class="field" style="grid-column:1/-1">
+          <label>Título do Livro</label>
+          <input id="c-titulo" placeholder="Ex: Dom Casmurro">
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label>Autor</label>
+          <input id="c-autor" placeholder="Ex: Machado de Assis">
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label>Quantidade de livros disponíveis na biblioteca</label>
+          <input type="number" id="c-quantidade" min="1" max="9999" placeholder="Ex: 5">
+          <span class="hint">Digite ou use as setas para definir a quantidade de exemplares</span>
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label>Tipo de livro</label>
+          <select id="c-tipo">
+            <option value="">Selecione o tipo</option>
+            <option value="Romance">Romance</option>
+            <option value="Literatura Brasileira">Literatura Brasileira</option>
+            <option value="Literatura Estrangeira">Literatura Estrangeira</option>
+            <option value="Ficção Científica">Ficção Científica</option>
+            <option value="Fantasia">Fantasia</option>
+            <option value="Terror / Suspense">Terror / Suspense</option>
+            <option value="Biografia / Autobiografia">Biografia / Autobiografia</option>
+            <option value="História">História</option>
+            <option value="Geografia">Geografia</option>
+            <option value="Filosofia">Filosofia</option>
+            <option value="Sociologia">Sociologia</option>
+            <option value="Psicologia">Psicologia</option>
+            <option value="Ciências">Ciências</option>
+            <option value="Matemática">Matemática</option>
+            <option value="Informática / Tecnologia">Informática / Tecnologia</option>
+            <option value="Administração">Administração</option>
+            <option value="Contabilidade">Contabilidade</option>
+            <option value="Direito">Direito</option>
+            <option value="Didático / Escolar">Didático / Escolar</option>
+            <option value="Poesia">Poesia</option>
+            <option value="Conto">Conto</option>
+            <option value="Quadrinhos / HQ">Quadrinhos / HQ</option>
+            <option value="Autoajuda">Autoajuda</option>
+            <option value="Religioso / Espiritual">Religioso / Espiritual</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+      </div>
+      <br>
+      <button class="btn-primary" onclick="cadastrarLivro()">
+        <i class="fas fa-save"></i> Cadastrar Livro
+      </button>
+    </div>
+  </div>
+
+  <!-- NOVO EMPRÉSTIMO -->
+  <div class="page" id="page-emprestimo">
+    <div class="page-title">
+      <h2>Novo Empréstimo</h2>
+      <p>Registre a saída de um livro</p>
+    </div>
+    <div class="card" style="max-width:560px">
+      <div class="form-grid">
+        <div class="field" style="grid-column:1/-1">
+          <label>Nome do Aluno</label>
+          <input id="e-nome" placeholder="Nome completo">
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label>Turma</label>
+          <select id="e-turma">
+            <option value="">Selecione a turma</option>
+            <option>1º Administração</option>
+            <option>1º Desenvolvimento de Sistemas</option>
+            <option>1º Informática</option>
+            <option>1º Secretaria Escolar</option>
+            <option>2º Administração</option>
+            <option>2º Desenvolvimento de Sistemas</option>
+            <option>2º Informática</option>
+            <option>2º Secretaria Escolar</option>
+            <option>3º Administração</option>
+            <option>3º Desenvolvimento de Sistemas</option>
+            <option>3º Informática</option>
+            <option>3º Contabilidade</option>
+          </select>
+        </div>
+
+        <!-- CAMPO DE LIVRO COM AUTOCOMPLETE -->
+        <div class="field" style="grid-column:1/-1">
+          <label>Título do Livro</label>
+          <div class="livro-autocomplete-wrap">
+            <input
+              id="e-livro"
+              placeholder="Digite ou selecione um livro disponível..."
+              autocomplete="off"
+              oninput="filtrarSugestoes()"
+              onfocus="abrirSugestoes()"
+              onblur="setTimeout(fecharSugestoes, 160)"
+              onkeydown="navegarSugestoes(event)"
+            >
+            <i class="fas fa-chevron-down livro-arrow" id="livro-arrow"></i>
+            <div class="livro-sugestoes" id="livro-sugestoes"></div>
+          </div>
+          <span class="hint">Somente livros com exemplares disponíveis são listados</span>
+        </div>
+
+        <div class="field" style="grid-column:1/-1">
+          <label>Prazo de Devolução</label>
+          <div class="prazo-row">
+            <input type="number" id="e-prazo" min="1" max="365" value="15">
+            <span>dias para devolução</span>
+          </div>
+          <span class="hint">Padrão: 15 dias</span>
+        </div>
+      </div>
+      <br>
+      <button class="btn-primary" onclick="realizarEmprestimo()">
+        <i class="fas fa-arrow-right"></i> Realizar Empréstimo
+      </button>
+    </div>
+  </div>
+
+  <!-- EMPRESTADOS -->
+  <div class="page" id="page-emprestados">
+    <div class="page-header">
+      <div class="page-title">
+        <h2>Livros Emprestados</h2>
+        <p id="emp-count">0 empréstimos ativos</p>
+      </div>
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" id="busca-emp" placeholder="Buscar por livro ou aluno..." oninput="filtrarEmprestados()">
+      </div>
+    </div>
+    <div class="emp-list" id="lista-emprestados">
+      <div class="empty-msg">Nenhum livro emprestado no momento.</div>
+    </div>
+  </div>
+
+  <!-- ATRASADOS -->
+  <div class="page" id="page-atrasados">
+    <div class="page-title">
+      <h2>Empréstimos Atrasados</h2>
+      <p>Livros com prazo de devolução vencido</p>
+    </div>
+    <div class="emp-list" id="lista-atrasados">
+      <div class="empty-msg">Nenhum empréstimo atrasado. ✅</div>
+    </div>
+  </div>
+
+  <!-- RELATÓRIOS -->
+  <div class="page" id="page-relatorios">
+    <div class="page-title">
+      <h2>Relatórios</h2>
+      <p>Estatísticas e análises do acervo</p>
+    </div>
+    <div class="relatorio-grid" id="rel-grid"></div>
+  </div>
+
+</main>
+
+<!-- Modal de confirmação de exclusão -->
+<div class="modal-overlay" id="modal-excluir">
+  <div class="modal-box">
+    <div class="modal-icon"><i class="fas fa-trash-alt"></i></div>
+    <h3>Excluir Livro</h3>
+    <p>Tem certeza que deseja excluir o livro <strong id="modal-titulo-livro"></strong>? Esta ação não pode ser desfeita.</p>
+    <div class="modal-btns">
+      <button class="btn-modal-cancel" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-modal-confirm" onclick="confirmarExclusao()">
+        <i class="fas fa-trash-alt"></i> Excluir
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toast-msg"></span></div>
+
+<script>
+let livros      = JSON.parse(localStorage.getItem('bib_livros')      || '[]');
+let emprestimos = JSON.parse(localStorage.getItem('bib_emprestimos') || '[]');
+let totalEmpHistorico = parseInt(localStorage.getItem('bib_total_emp') || '0');
+let turmaHistorico = JSON.parse(localStorage.getItem('bib_turma_hist') || '{}');
+let livroParaExcluir = null;
+let sugAtivo = -1;
+
+// Migração: garante que livros antigos tenham os campos novos
+livros = livros.map(l => ({
+  quantidade: 1,
+  qtdDisponivel: l.status === 'Disponível' ? 1 : 0,
+  tipo: 'Outros',
+  ...l
+}));
+
+function salvar() {
+  localStorage.setItem('bib_livros',      JSON.stringify(livros));
+  localStorage.setItem('bib_emprestimos', JSON.stringify(emprestimos));
+  localStorage.setItem('bib_total_emp',   String(totalEmpHistorico));
+  localStorage.setItem('bib_turma_hist',  JSON.stringify(turmaHistorico));
+}
+
+function ir(pg) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('btn-' + pg).classList.add('active');
+  document.getElementById('page-' + pg).classList.add('active');
+
+  const atualiza = {
+    dashboard:   atualizarDashboard,
+    livros:      renderLivros,
+    emprestados: renderEmprestados,
+    atrasados:   renderAtrasados,
+    relatorios:  renderRelatorios,
+  };
+  if (atualiza[pg]) atualiza[pg]();
+}
+
+function toast(msg, erro = false) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.className = 'toast' + (erro ? ' erro' : '');
+  t.querySelector('i').className = erro ? 'fas fa-times-circle' : 'fas fa-check-circle';
+  requestAnimationFrame(() => t.classList.add('show'));
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function atualizarDashboard() {
+  // Total = soma de todos os exemplares cadastrados
+  const total     = livros.reduce((s, l) => s + (l.quantidade || 1), 0);
+  // Disponíveis = soma dos exemplares ainda disponíveis
+  const disp      = livros.reduce((s, l) => s + (l.qtdDisponivel || 0), 0);
+  // Empréstimos ativos
+  const emp       = emprestimos.length;
+  const atrasados = emprestimos.filter(e => Date.now() > e.devolucaoTs).length;
+
+  document.getElementById('stat-total').textContent     = total;
+  document.getElementById('stat-disp').textContent      = disp;
+  document.getElementById('stat-emp').textContent       = emp;
+  document.getElementById('stat-atrasados').textContent = atrasados;
+
+  const cont    = document.getElementById('dash-recentes');
+  const recentes = [...emprestimos].reverse().slice(0, 5);
+  if (!recentes.length) {
+    cont.innerHTML = '<div class="empty-msg">Nenhum empréstimo ainda.</div>';
+    return;
+  }
+  cont.innerHTML = recentes.map(e => `
+    <div class="emp-item" style="margin-bottom:8px">
+      <div class="emp-info">
+        <strong>📚 ${e.titulo}</strong>
+        <span><i class="fas fa-user"></i> ${e.nome} — ${e.turma}</span>
+        <span><i class="fas fa-calendar"></i> Devolução: ${e.devolucaoStr}</span>
+      </div>
+      ${Date.now() > e.devolucaoTs ? '<span class="badge-atrasado"><i class="fas fa-exclamation-circle"></i> Atrasado</span>' : ''}
+    </div>
+  `).join('');
+}
+
+function cadastrarLivro() {
+  const titulo    = document.getElementById('c-titulo').value.trim();
+  const autor     = document.getElementById('c-autor').value.trim();
+  const qtd       = parseInt(document.getElementById('c-quantidade').value);
+  const tipo      = document.getElementById('c-tipo').value;
+
+  if (!titulo || !autor) { toast('Preencha título e autor!', true); return; }
+  if (!qtd || isNaN(qtd)) { toast('Selecione a quantidade de exemplares!', true); return; }
+  if (!tipo) { toast('Selecione o tipo de livro!', true); return; }
+
+  if (livros.find(l => l.titulo.toLowerCase() === titulo.toLowerCase())) {
+    toast('Já existe um livro com esse título!', true); return;
+  }
+
+  livros.push({
+    titulo,
+    autor,
+    quantidade:    qtd,
+    qtdDisponivel: qtd,
+    tipo,
+    status: 'Disponível'
+  });
+  salvar();
+  document.getElementById('c-titulo').value    = '';
+  document.getElementById('c-autor').value     = '';
+  document.getElementById('c-quantidade').value = '';
+  document.getElementById('c-tipo').value      = '';
+  toast('Livro cadastrado com sucesso!');
+}
+
+function renderLivros(filtro = '') {
+  const tbody = document.getElementById('tbody-livros');
+  const lista = filtro
+    ? livros.filter(l =>
+        l.titulo.toLowerCase().includes(filtro.toLowerCase()) ||
+        l.autor.toLowerCase().includes(filtro.toLowerCase()))
+    : livros;
+
+  document.getElementById('livros-count').textContent =
+    `${livros.length} livro${livros.length !== 1 ? 's' : ''} cadastrado${livros.length !== 1 ? 's' : ''}`;
+
+  if (!lista.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="6">Nenhum livro encontrado.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = lista.map(l => {
+    const semDisponivel = l.qtdDisponivel === 0;
+    const statusLabel   = semDisponivel ? 'Emprestado' : 'Disponível';
+    const statusClass   = semDisponivel ? 'emprestado' : 'disponivel';
+    const statusIcon    = semDisponivel ? 'clock' : 'check';
+
+    return `
+      <tr>
+        <td><strong>${l.titulo}</strong></td>
+        <td>${l.autor}</td>
+        <td><span class="badge-tipo"><i class="fas fa-tag"></i> ${l.tipo || 'Outros'}</span></td>
+        <td>
+          <span class="badge-qtd${l.qtdDisponivel === 0 ? ' zero' : ''}">
+            <i class="fas fa-layer-group"></i>
+            ${l.qtdDisponivel}/${l.quantidade}
+          </span>
+        </td>
+        <td><span class="badge ${statusClass}">
+          <i class="fas fa-${statusIcon}"></i>
+          ${statusLabel}
+        </span></td>
+        <td>
+          <div class="acoes-cell">
+            ${semDisponivel
+              ? `<button class="btn-devolver" onclick="devolverPorTitulo('${l.titulo.replace(/'/g,"\\'")}')"><i class="fas fa-undo"></i> Devolver</button>`
+              : '<span style="color:var(--subtexto);font-size:0.82rem">—</span>'}
+            <button class="btn-excluir" onclick="abrirModalExcluir('${l.titulo.replace(/'/g,"\\'")}') " ${semDisponivel ? 'disabled title="Devolva todos os exemplares antes de excluir"' : ''}>
+              <i class="fas fa-trash-alt"></i> Excluir
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function filtrarLivros() {
+  renderLivros(document.getElementById('busca-livros').value);
+}
+
+/* ---- Modal de exclusão ---- */
+function abrirModalExcluir(titulo) {
+  livroParaExcluir = titulo;
+  document.getElementById('modal-titulo-livro').textContent = '"' + titulo + '"';
+  document.getElementById('modal-excluir').classList.add('show');
+}
+
+function fecharModal() {
+  livroParaExcluir = null;
+  document.getElementById('modal-excluir').classList.remove('show');
+}
+
+function confirmarExclusao() {
+  if (!livroParaExcluir) return;
+  livros = livros.filter(l => l.titulo !== livroParaExcluir);
+  salvar();
+  fecharModal();
+  renderLivros(document.getElementById('busca-livros').value);
+  toast('Livro excluído com sucesso!');
+}
+
+document.getElementById('modal-excluir').addEventListener('click', function(e) {
+  if (e.target === this) fecharModal();
+});
+
+/* ============================================
+   AUTOCOMPLETE DE LIVROS
+   ============================================ */
+
+// Livros com pelo menos 1 exemplar disponível
+function livrosDisponiveis() {
+  return livros.filter(l => l.qtdDisponivel > 0);
+}
+
+function abrirSugestoes() {
+  filtrarSugestoes();
+}
+
+function fecharSugestoes() {
+  const box   = document.getElementById('livro-sugestoes');
+  const arrow = document.getElementById('livro-arrow');
+  box.classList.remove('aberto');
+  arrow.classList.remove('open');
+  sugAtivo = -1;
+}
+
+function filtrarSugestoes() {
+  const input  = document.getElementById('e-livro');
+  const box    = document.getElementById('livro-sugestoes');
+  const arrow  = document.getElementById('livro-arrow');
+  const termo  = input.value.trim().toLowerCase();
+  const disponiveis = livrosDisponiveis();
+
+  const filtrados = termo
+    ? disponiveis.filter(l =>
+        l.titulo.toLowerCase().includes(termo) ||
+        l.autor.toLowerCase().includes(termo))
+    : disponiveis;
+
+  sugAtivo = -1;
+
+  if (!disponiveis.length) {
+    box.innerHTML = `<div class="sug-empty">Nenhum livro disponível no acervo.<br>Cadastre livros primeiro.</div>`;
+    box.classList.add('aberto');
+    arrow.classList.add('open');
+    return;
+  }
+
+  if (!filtrados.length) {
+    box.innerHTML = `<div class="sug-empty">Nenhum livro disponível corresponde à busca.</div>`;
+    box.classList.add('aberto');
+    arrow.classList.add('open');
+    return;
+  }
+
+  const highlight = (texto, termo) => {
+    if (!termo) return texto;
+    const re = new RegExp(`(${termo.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+    return texto.replace(re, '<mark style="background:rgba(82,183,136,0.25);color:var(--verde);border-radius:3px;padding:0 2px;">$1</mark>');
+  };
+
+  const header = termo
+    ? `<div class="sug-secao"><i class="fas fa-search" style="margin-right:5px;"></i>${filtrados.length} resultado${filtrados.length !== 1 ? 's' : ''}</div>`
+    : `<div class="sug-secao"><i class="fas fa-check-circle" style="margin-right:5px;"></i>Livros disponíveis (${filtrados.length})</div>`;
+
+  box.innerHTML = header + filtrados.map((l, i) => `
+    <div class="sug-item" data-titulo="${l.titulo.replace(/"/g,'&quot;')}" onclick="selecionarLivro('${l.titulo.replace(/'/g,"\\'")}')">
+      <i class="fas fa-book"></i>
+      <div style="flex:1">
+        <div class="sug-titulo">${highlight(l.titulo, termo)}</div>
+        <div class="sug-autor">${highlight(l.autor, termo)}</div>
+      </div>
+      <span style="font-size:0.72rem;color:var(--azul);font-weight:700;white-space:nowrap">${l.qtdDisponivel} disp.</span>
+    </div>
+  `).join('');
+
+  box.classList.add('aberto');
+  arrow.classList.add('open');
+}
+
+function selecionarLivro(titulo) {
+  document.getElementById('e-livro').value = titulo;
+  fecharSugestoes();
+}
+
+function navegarSugestoes(e) {
+  const box   = document.getElementById('livro-sugestoes');
+  const itens = box.querySelectorAll('.sug-item');
+  if (!itens.length) return;
+
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    sugAtivo = Math.min(sugAtivo + 1, itens.length - 1);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    sugAtivo = Math.max(sugAtivo - 1, 0);
+  } else if (e.key === 'Enter' && sugAtivo >= 0) {
+    e.preventDefault();
+    itens[sugAtivo].click();
+    return;
+  } else if (e.key === 'Escape') {
+    fecharSugestoes();
+    return;
+  } else { return; }
+
+  itens.forEach((it, i) => it.classList.toggle('ativo', i === sugAtivo));
+  itens[sugAtivo]?.scrollIntoView({ block: 'nearest' });
+}
+
+/* ============================================
+   EMPRÉSTIMOS
+   ============================================ */
+
+function realizarEmprestimo() {
+  const nome  = document.getElementById('e-nome').value.trim();
+  const turma = document.getElementById('e-turma').value;
+  const titulo= document.getElementById('e-livro').value.trim();
+  const prazo = parseInt(document.getElementById('e-prazo').value);
+
+  if (!nome || !turma || !titulo) { toast('Preencha todos os campos!', true); return; }
+  if (!prazo || prazo < 1 || prazo > 365) { toast('Prazo entre 1 e 365 dias!', true); return; }
+
+  const livro = livros.find(l => l.titulo.toLowerCase() === titulo.toLowerCase());
+  if (!livro)                         { toast('Livro não encontrado!', true); return; }
+  if (livro.qtdDisponivel < 1)        { toast('Não há exemplares disponíveis deste livro!', true); return; }
+
+  // Decrementa a quantidade disponível
+  livro.qtdDisponivel -= 1;
+  // Atualiza status para controle visual
+  livro.status = livro.qtdDisponivel === 0 ? 'Emprestado' : 'Disponível';
+
+  const dev = new Date();
+  dev.setDate(dev.getDate() + prazo);
+
+  emprestimos.push({
+    nome, turma, titulo: livro.titulo, prazo,
+    devolucaoTs:  dev.getTime(),
+    devolucaoStr: dev.toLocaleDateString('pt-BR'),
+    emprestadoEm: new Date().toLocaleDateString('pt-BR')
+  });
+
+  totalEmpHistorico += 1;
+  turmaHistorico[turma] = (turmaHistorico[turma] || 0) + 1;
+  salvar();
+  document.getElementById('e-nome').value  = '';
+  document.getElementById('e-turma').value = '';
+  document.getElementById('e-livro').value = '';
+  document.getElementById('e-prazo').value = '15';
+  toast('Empréstimo realizado com sucesso!');
+}
+
+function renderEmprestados(filtro = '') {
+  const cont  = document.getElementById('lista-emprestados');
+  const lista = filtro
+    ? emprestimos.filter(e =>
+        e.titulo.toLowerCase().includes(filtro.toLowerCase()) ||
+        e.nome.toLowerCase().includes(filtro.toLowerCase()))
+    : emprestimos;
+
+  document.getElementById('emp-count').textContent =
+    `${emprestimos.length} empréstimo${emprestimos.length !== 1 ? 's' : ''} ativo${emprestimos.length !== 1 ? 's' : ''}`;
+
+  if (!lista.length) {
+    cont.innerHTML = '<div class="empty-msg">Nenhum livro emprestado no momento.</div>';
+    return;
+  }
+
+  cont.innerHTML = lista.map(e => `
+    <div class="emp-item">
+      <div class="emp-info">
+        <strong>📚 ${e.titulo}</strong>
+        <span><i class="fas fa-user"></i> ${e.nome} — ${e.turma}</span>
+        <span><i class="fas fa-calendar-check"></i> Devolução até: ${e.devolucaoStr} · ${e.prazo} dia${e.prazo > 1 ? 's' : ''}</span>
+      </div>
+      <button class="btn-devolver" onclick="devolver('${e.titulo.replace(/'/g,"\\'")}', '${e.nome.replace(/'/g,"\\'")}')">
+        <i class="fas fa-undo"></i> Devolver
+      </button>
+    </div>
+  `).join('');
+}
+
+function filtrarEmprestados() {
+  renderEmprestados(document.getElementById('busca-emp').value);
+}
+
+function devolver(titulo, nome) {
+  // Remove apenas 1 empréstimo que bate título + nome
+  const idx = emprestimos.findIndex(e => e.titulo === titulo && e.nome === nome);
+  if (idx !== -1) emprestimos.splice(idx, 1);
+
+  // Incrementa a quantidade disponível do livro
+  const livro = livros.find(l => l.titulo === titulo);
+  if (livro) {
+    livro.qtdDisponivel = Math.min(livro.qtdDisponivel + 1, livro.quantidade);
+    livro.status = livro.qtdDisponivel > 0 ? 'Disponível' : 'Emprestado';
+  }
+
+  salvar();
+  renderEmprestados(document.getElementById('busca-emp').value);
+  toast('Livro devolvido com sucesso!');
+}
+
+function devolverPorTitulo(titulo) {
+  const emp = emprestimos.find(e => e.titulo === titulo);
+  if (emp) devolver(titulo, emp.nome);
+  else renderLivros(document.getElementById('busca-livros').value);
+}
+
+function renderAtrasados() {
+  const cont    = document.getElementById('lista-atrasados');
+  const agora   = Date.now();
+  const vencidos = emprestimos.filter(e => agora > e.devolucaoTs);
+
+  if (!vencidos.length) {
+    cont.innerHTML = '<div class="empty-msg">Nenhum empréstimo atrasado. ✅</div>';
+    return;
+  }
+
+  cont.innerHTML = vencidos.map(e => {
+    const dias = Math.floor((agora - e.devolucaoTs) / 86400000);
+    return `
+      <div class="atrasado-item">
+        <div class="atrasado-info">
+          <strong>📚 ${e.titulo}</strong>
+          <span><i class="fas fa-user"></i> ${e.nome} — ${e.turma}</span>
+          <span><i class="fas fa-calendar-times"></i> Deveria devolver em ${e.devolucaoStr} · <strong>${dias} dia${dias !== 1 ? 's' : ''} de atraso</strong></span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+          <span class="badge-atrasado"><i class="fas fa-exclamation-circle"></i> Atrasado</span>
+          <button class="btn-devolver" onclick="devolver('${e.titulo.replace(/'/g,"\\'")}', '${e.nome.replace(/'/g,"\\'")}')">
+            <i class="fas fa-undo"></i> Devolver
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderRelatorios() {
+  const grid  = document.getElementById('rel-grid');
+  const total = livros.length;
+  // Disponíveis = títulos com ao menos 1 exemplar disponível
+  const disp  = livros.filter(l => l.qtdDisponivel > 0).length;
+  // Emprestados ativos = número de empréstimos ativos (não de títulos)
+  const emp   = emprestimos.length;
+  const atrasados = emprestimos.filter(e => Date.now() > e.devolucaoTs).length;
+
+  const turmaCount = turmaHistorico;
+  const turmas   = Object.entries(turmaCount).sort((a,b) => b[1]-a[1]).slice(0,5);
+  const maxTurma = turmas[0]?.[1] || 1;
+
+  const livroCount = {};
+  emprestimos.forEach(e => { livroCount[e.titulo] = (livroCount[e.titulo] || 0) + 1; });
+  const topLivros = Object.entries(livroCount).sort((a,b) => b[1]-a[1]).slice(0,5);
+
+  // Total de exemplares no acervo (soma das quantidades)
+  const totalExemplares = livros.reduce((s, l) => s + (l.quantidade || 1), 0);
+  const dispExemplares  = livros.reduce((s, l) => s + (l.qtdDisponivel || 0), 0);
+  const empExemplares   = totalExemplares - dispExemplares;
+  const totalEmprestimosRealizados = totalEmpHistorico;
+
+  grid.innerHTML = `
+    <div class="rel-card">
+      <h3><i class="fas fa-chart-pie"></i> Status do Acervo</h3>
+      <div class="rel-bar-row">
+        <div class="rel-bar-item">
+          <div class="rel-bar-label"><span>Exemplares disponíveis</span><span>${dispExemplares}</span></div>
+          <div class="rel-bar-bg"><div class="rel-bar-fill" style="width:${totalExemplares ? (dispExemplares/totalExemplares*100) : 0}%"></div></div>
+        </div>
+        <div class="rel-bar-item">
+          <div class="rel-bar-label"><span>Exemplares emprestados</span><span>${empExemplares}</span></div>
+          <div class="rel-bar-bg"><div class="rel-bar-fill laranja" style="width:${totalExemplares ? (empExemplares/totalExemplares*100) : 0}%"></div></div>
+        </div>
+        <div class="rel-bar-item">
+          <div class="rel-bar-label"><span>Empréstimos atrasados</span><span>${atrasados}</span></div>
+          <div class="rel-bar-bg"><div class="rel-bar-fill vermelho" style="width:${emp ? (atrasados/emp*100) : 0}%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rel-card">
+      <h3><i class="fas fa-users"></i> Turmas com Mais Empréstimos</h3>
+      ${turmas.length ? `
+        <div class="rel-bar-row">
+          ${turmas.map(([t, n]) => `
+            <div class="rel-bar-item">
+              <div class="rel-bar-label"><span>${t}</span><span>${n}</span></div>
+              <div class="rel-bar-bg"><div class="rel-bar-fill" style="width:${n/maxTurma*100}%"></div></div>
+            </div>
+          `).join('')}
+        </div>
+      ` : '<div class="empty-msg">Nenhum empréstimo registrado.</div>'}
+    </div>
+
+    <div class="rel-card">
+      <h3><i class="fas fa-star"></i> Livros Mais Emprestados</h3>
+      ${topLivros.length ? `
+        <div class="rel-list">
+          ${topLivros.map(([t, n], i) => `
+            <div class="rel-list-item">
+              <span>${['🥇','🥈','🥉','4º','5º'][i]} ${t}</span>
+              <span>${n} vez${n > 1 ? 'es' : ''}</span>
+            </div>
+          `).join('')}
+        </div>
+      ` : '<div class="empty-msg">Nenhum dado ainda.</div>'}
+    </div>
+
+    <div class="rel-card">
+      <h3><i class="fas fa-info-circle"></i> Resumo Geral</h3>
+      <div class="rel-list">
+        <div class="rel-list-item"><span>📚 Títulos cadastrados</span><span><strong>${total}</strong></span></div>
+        <div class="rel-list-item"><span>📦 Total de exemplares</span><span><strong>${totalExemplares}</strong></span></div>
+        <div class="rel-list-item"><span>✅ Exemplares disponíveis</span><span><strong>${dispExemplares}</strong></span></div>
+        <div class="rel-list-item"><span>📤 Empréstimos ativos agora</span><span><strong>${emp}</strong></span></div>
+        <div class="rel-list-item"><span>📋 Total de empréstimos realizados</span><span><strong>${totalEmprestimosRealizados}</strong></span></div>
+        <div class="rel-list-item"><span>⚠️ Atrasados</span><span><strong>${atrasados}</strong></span></div>
+      </div>
+    </div>
+  `;
+}
+
+atualizarDashboard();
+
+setInterval(() => {
+  const ativa = document.querySelector('.page.active');
+  if (ativa?.id === 'page-atrasados') renderAtrasados();
+  if (ativa?.id === 'page-dashboard') atualizarDashboard();
+}, 60000);
+</script>
+</body>
+</html>
